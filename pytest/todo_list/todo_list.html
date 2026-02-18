@@ -130,7 +130,7 @@
 <body>
     <div class="container">
 
-    <h1>Simple Todo App</h1>
+    <h1>Todo App</h1>
 
         <div class="input-section">
             <input type="text" id="todoInput" placeholder="Enter task..." data-testid="todo-input">
@@ -139,8 +139,9 @@
        </div>
 
 
-       <div class="message"></div>
-       <ul data-testid="todo-list"></ul>
+       <div id="message"></div>
+       <ul id="todo-list" data-testid="todo-list"></ul>
+
 
 
        <button onclick="clearCompleted()" class="clear-btn" data-testid="clear-button">Clear Completed</button>
@@ -160,6 +161,8 @@
             const input = document.getElementById('todoInput');
             const task = input.value.trim();
 
+            //console.log(task)
+
             //null-check
             if(task === '') {
                 alert('Task cannot be empty!');
@@ -173,6 +176,8 @@
                 completed: false
             });
 
+            //console.log(todos)
+
             //clear the input field
             input.value = '';
             showMessage('Task added successfully!');
@@ -183,20 +188,80 @@
         function toggleTodo(id){
             //mapping or find function in the todos array to locate item by id
             const todo = todos.find(t => t.id === id);
+            todo.completed = !todo.completed;
             renderTodos();
         }
 
+        function deleteTodo(id){
+            //filter method to remove the todo item with the specified id
+            todos = todos.filter(t => t.id !== id);
+            renderTodos();
+        }
+
+        function clearCompleted(){
+            //filter method, we call length on completed items
+            const completedCount = todos.filter(t => t.completed).length;
+            //updating the todos array to include only uncompleted items
+            todos = todos.filter(t => !t.completed);
+            //checking to see if any tasks were cleared
+            if(completedCount > 0){
+                showMessage(`${completedCount} completed task(s) cleared.`);
+            }
+            renderTodos();
+        }
+            
+        
+
         function renderTodos(){
-            const list = document.getelementById('todo-list');
+            //grab list element
+            const list = document.getElementById('todo-list');
+            //clear existing list items
             list.innerHTML = '';
 
+            //performing a function on each todo item
             todos.forEach(todo => {
-                
+                //creates list item element
+                const li = document.createElement('li');
+                //ternary operator to set the class name based on completion status
+                li.className = todo.completed ? 'completed' : '';
+                //set the li attribute to data-testid and assign it a value of 'todo-item'
+                li.setAttribute('data-testid', 'todo-item');
 
-            }
-         )
+                li.innerHTML = `
+                    <input 
+                        type="checkbox"
+                        class="checkbox"
+                        ${todo.completed ? 'checked' : ''}
+                        onchange="toggleTodo(${todo.id})"
+                        data-testid="todo-checkbox"
+                        >
+                    <span class="task-text">${todo.text}</span>
+                    <button
+                        class="delete-btn"
+                        onclick="deleteTodo(${todo.id})"
+                        data-testid="delete-button"
+                        >Delete</button>
+                `;
+                list.appendChild(li);
 
-     }
+            });
+            updateCounter();
+       }
+
+       function updateCounter(){
+            document.getElementById('totalCount').textContent = todos.length;
+            document.getElementById('completedCount').textContent = todos.filter(t => t.completed).length;
+        }
+
+        function showMessage(text){
+                const message = document.getElementById('message');
+                message.textContent = text;
+                message.className = 'success';
+                setTimeout(() =>{
+                    message.style.display = 'none';
+                    }, 3000
+                );
+        }
     </script>
 </body>
 </html>
